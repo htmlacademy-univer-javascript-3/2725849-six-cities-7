@@ -1,8 +1,14 @@
+export type Coordinates = {
+  latitude: number;
+  longitude: number;
+};
+
 export type Offer = {
   id: string;
   title: string;
   type: 'Apartment' | 'Room' | 'House' | 'Hotel';
   city: string;
+  location: Coordinates;
   price: number;
   rating: number;
   isPremium: boolean;
