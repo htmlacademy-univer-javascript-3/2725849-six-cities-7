@@ -1,12 +1,4 @@
-type Review = {
-  id: string;
-  author: string;
-  avatar: string;
-  rating: number;
-  text: string;
-  date: string;
-  dateLabel: string;
-};
+import type { Review } from '../types/review';
 
 export const reviewsByOffer: Partial<Record<string, Review[]>> = {
   '1': [
