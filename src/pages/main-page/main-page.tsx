@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import OfferMap from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
-import { AppRoute } from '../../const';
+import { AMSTERDAM_MAP_CENTER, AppRoute } from '../../const';
 import type { Offer } from '../../types/offer';
 
 type MainPageProps = {
@@ -8,6 +10,8 @@ type MainPageProps = {
 };
 
 function MainPage({ offers }: MainPageProps): JSX.Element {
+  const [activeOfferId, setActiveOfferId] = useState<Offer['id'] | null>(null);
+
   return (
     <div className="page page--gray page--main">
       <header className="header">
@@ -85,10 +89,19 @@ function MainPage({ offers }: MainPageProps): JSX.Element {
                   <li className="places__option" tabIndex={0}>Top rated first</li>
                 </ul>
               </form>
-              <OffersList offers={offers} />
+              <OffersList
+                offers={offers}
+                activeOfferId={activeOfferId}
+                onActiveOfferChange={setActiveOfferId}
+              />
             </section>
             <div className="cities__right-section">
-              <section className="cities__map map"></section>
+              <OfferMap
+                className="cities__map map"
+                center={AMSTERDAM_MAP_CENTER}
+                offers={offers}
+                activeOfferId={activeOfferId}
+              />
             </div>
           </div>
         </div>
