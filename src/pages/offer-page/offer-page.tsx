@@ -1,12 +1,16 @@
 import classNames from 'classnames';
 import { Link, useParams } from 'react-router-dom';
-import PlaceCard from '../../components/place-card/place-card';
+import OfferMap from '../../components/map/map';
+import OffersList from '../../components/offers-list/offers-list';
 import ReviewForm from '../../components/review-form/review-form';
+import ReviewsList from '../../components/reviews-list/reviews-list';
 import { AppRoute } from '../../const';
 import { reviewsByOffer } from '../../mocks/reviews';
 import type { Offer } from '../../types/offer';
 import { getRatingWidth } from '../../utils';
 import NotFoundPage from '../not-found-page/not-found-page';
+
+const NEARBY_OFFERS_COUNT = 3;
 
 type OfferPageProps = {
   offers: Offer[];
@@ -22,7 +26,9 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
 
   const { host } = offer;
   const reviews = reviewsByOffer[offer.id] ?? [];
-  const nearbyOffers = offers.filter((item) => item.id !== offer.id && item.city === offer.city);
+  const nearbyOffers = offers
+    .filter((item) => item.id !== offer.id && item.city === offer.city)
+    .slice(0, NEARBY_OFFERS_COUNT);
 
   return (
     <div className="page">
@@ -129,41 +135,22 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
                 </div>
               </div>
               <section className="offer__reviews reviews">
-                <h2 className="reviews__title">Reviews &middot; <span className="reviews__amount">{reviews.length}</span></h2>
-                <ul className="reviews__list">
-                  {reviews.map((review) => (
-                    <li className="reviews__item" key={review.id}>
-                      <div className="reviews__user user">
-                        <div className="reviews__avatar-wrapper user__avatar-wrapper">
-                          <img className="reviews__avatar user__avatar" src={review.avatar} width="54" height="54" alt="Reviewer avatar" />
-                        </div>
-                        <span className="reviews__user-name">{review.author}</span>
-                      </div>
-                      <div className="reviews__info">
-                        <div className="reviews__rating rating">
-                          <div className="reviews__stars rating__stars">
-                            <span style={{ width: getRatingWidth(review.rating) }}></span>
-                            <span className="visually-hidden">Rating</span>
-                          </div>
-                        </div>
-                        <p className="reviews__text">{review.text}</p>
-                        <time className="reviews__time" dateTime={review.date}>{review.dateLabel}</time>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <ReviewsList reviews={reviews} />
                 <ReviewForm key={offer.id} />
               </section>
             </div>
           </div>
-          <section className="offer__map map"></section>
+          <OfferMap
+            className="offer__map map"
+            center={offer.location}
+            offers={[offer, ...nearbyOffers]}
+            activeOfferId={offer.id}
+          />
         </section>
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">Other places in the neighbourhood</h2>
-            <div className="near-places__list places__list">
-              {nearbyOffers.map((item) => <PlaceCard key={item.id} offer={item} layout="near-places" />)}
-            </div>
+            <OffersList offers={nearbyOffers} layout="near-places" />
           </section>
         </div>
       </main>
