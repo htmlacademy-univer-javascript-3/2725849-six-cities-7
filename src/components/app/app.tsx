@@ -1,30 +1,34 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AppRoute } from '../../const';
 import FavoritesPage from '../../pages/favourites-page/favourites-page';
 import LoginPage from '../../pages/login-page/login-page';
 import MainPage from '../../pages/main-page/main-page';
 import NotFoundPage from '../../pages/not-found-page/not-found-page';
 import OfferPage from '../../pages/offer-page/offer-page';
+import type { Offer } from '../../types/offer';
 import PrivateRoute from '../private-route/private-route';
 
 type AppProps = {
-  placesCount: number;
+  offers: Offer[];
 };
 
-function App({ placesCount }: AppProps): JSX.Element {
+function App({ offers }: AppProps): JSX.Element {
+  const favorites = offers.filter((offer) => offer.isFavorite);
+
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<MainPage placesCount={placesCount} />} />
-        <Route path="/login" element={<LoginPage />} />
+        <Route path={AppRoute.Main} element={<MainPage offers={offers} />} />
+        <Route path={AppRoute.Login} element={<LoginPage />} />
         <Route
-          path="/favorites"
+          path={AppRoute.Favorites}
           element={
             <PrivateRoute isAuthorized={false}>
-              <FavoritesPage />
+              <FavoritesPage offers={favorites} />
             </PrivateRoute>
           }
         />
-        <Route path="/offer/:id" element={<OfferPage />} />
+        <Route path={AppRoute.Offer} element={<OfferPage offers={offers} />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
