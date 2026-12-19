@@ -1,4 +1,5 @@
 import classNames from 'classnames';
+import { memo } from 'react';
 import { generatePath, Link } from 'react-router-dom';
 import { AppRoute } from '../../const';
 import type { Offer } from '../../types/offer';
@@ -11,7 +12,7 @@ type PlaceCardProps = {
   onActiveOfferChange?: (id: Offer['id'] | null) => void;
 };
 
-function PlaceCard({ offer, layout = 'cities', isActive, onActiveOfferChange }: PlaceCardProps): JSX.Element {
+const PlaceCard = memo(({ offer, layout = 'cities', isActive, onActiveOfferChange }: PlaceCardProps): JSX.Element => {
   const offerPath = generatePath(AppRoute.Offer, { id: offer.id });
   const isFavoritesLayout = layout === 'favorites';
 
@@ -77,6 +78,8 @@ function PlaceCard({ offer, layout = 'cities', isActive, onActiveOfferChange }: 
       </div>
     </article>
   );
-}
+});
+
+PlaceCard.displayName = 'PlaceCard';
 
 export default PlaceCard;

@@ -1,6 +1,6 @@
 import { icon, layerGroup, map, marker, tileLayer } from 'leaflet';
 import type { Map as LeafletMap, Marker } from 'leaflet';
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import type { Coordinates, Offer } from '../../types/offer';
 import 'leaflet/dist/leaflet.css';
 
@@ -27,10 +27,11 @@ type OfferMapProps = {
   activeOfferId?: Offer['id'] | null;
 };
 
-function OfferMap({ className, center, offers, activeOfferId }: OfferMapProps): JSX.Element {
+const OfferMap = memo(({ className, center, offers, activeOfferId }: OfferMapProps): JSX.Element => {
   const mapContainer = useRef<HTMLElement>(null);
   const mapInstance = useRef<LeafletMap | null>(null);
-  const markers = useRef<{ id: Offer['id']; pin: Marker }[]>([]);
+  const markers = useRef(new Map<Offer['id'], Marker>());
+  const previousActiveId = useRef<Offer['id'] | null>(null);
   const { latitude, longitude } = center;
 
   useEffect(() => {
@@ -58,28 +59,44 @@ function OfferMap({ className, center, offers, activeOfferId }: OfferMapProps): 
     }
 
     const markerLayer = layerGroup().addTo(mapInstance.current);
-    markers.current = offers.map(({ id, location, title }) => ({
-      id,
-      pin: marker([location.latitude, location.longitude], {
+    const pins = markers.current;
+
+    for (const { id, location, title } of offers) {
+      pins.set(id, marker([location.latitude, location.longitude], {
         icon: defaultPin,
         title,
         alt: title,
-      }).addTo(markerLayer),
-    }));
+      }).addTo(markerLayer));
+    }
 
     return () => {
       markerLayer.remove();
-      markers.current = [];
+      pins.clear();
+      previousActiveId.current = null;
     };
   }, [offers]);
 
   useEffect(() => {
-    markers.current.forEach(({ id, pin }) => {
-      pin.setIcon(id === activeOfferId ? activePin : defaultPin);
-    });
+    const nextActiveId = activeOfferId ?? null;
+
+    if (previousActiveId.current === nextActiveId) {
+      return;
+    }
+
+    if (previousActiveId.current !== null) {
+      markers.current.get(previousActiveId.current)?.setIcon(defaultPin);
+    }
+
+    if (nextActiveId !== null) {
+      markers.current.get(nextActiveId)?.setIcon(activePin);
+    }
+
+    previousActiveId.current = nextActiveId;
   }, [offers, activeOfferId]);
 
   return <section className={className} ref={mapContainer} aria-label="Map of rental offers" />;
-}
+});
+
+OfferMap.displayName = 'OfferMap';
 
 export default OfferMap;

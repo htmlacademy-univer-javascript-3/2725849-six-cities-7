@@ -1,15 +1,12 @@
+import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import Header from '../../components/header/header';
 import PlaceCard from '../../components/place-card/place-card';
 import { AppRoute } from '../../const';
-import type { Offer } from '../../types/offer';
+import { selectFavoriteGroups } from '../../store/selectors';
 
-type FavoritesPageProps = {
-  offers: Offer[];
-};
-
-function FavoritesPage({ offers }: FavoritesPageProps): JSX.Element {
-  const cities = Array.from(new Set(offers.map((offer) => offer.city.name)));
+function FavoritesPage(): JSX.Element {
+  const groups = useSelector(selectFavoriteGroups);
 
   return (
     <div className="page">
@@ -20,7 +17,7 @@ function FavoritesPage({ offers }: FavoritesPageProps): JSX.Element {
           <section className="favorites">
             <h1 className="favorites__title">Saved listing</h1>
             <ul className="favorites__list">
-              {cities.map((city) => (
+              {groups.map(({ city, offers }) => (
                 <li className="favorites__locations-items" key={city}>
                   <div className="favorites__locations locations locations--current">
                     <div className="locations__item">
@@ -30,7 +27,7 @@ function FavoritesPage({ offers }: FavoritesPageProps): JSX.Element {
                     </div>
                   </div>
                   <div className="favorites__places">
-                    {offers.filter((offer) => offer.city.name === city).map((offer) => (
+                    {offers.map((offer) => (
                       <PlaceCard key={offer.id} offer={offer} layout="favorites" />
                     ))}
                   </div>
