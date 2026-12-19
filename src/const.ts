@@ -21,3 +21,7 @@ export const CITY_CENTERS = {
   Hamburg: { latitude: 53.550341, longitude: 10.000654 },
   Dusseldorf: { latitude: 51.225402, longitude: 6.776314 },
 } satisfies Record<City, Coordinates>;
+
+export const SORT_OPTIONS = ['Popular', 'Price: low to high', 'Price: high to low', 'Top rated first'] as const;
+
+export type SortOption = typeof SORT_OPTIONS[number];

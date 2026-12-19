@@ -1,16 +1,23 @@
 import classNames from 'classnames';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import CitiesList from '../../components/cities-list/cities-list';
 import OfferMap from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
+import SortOptions from '../../components/sort-options/sort-options';
 import { AppRoute, CITIES, CITY_CENTERS } from '../../const';
-import type { City } from '../../const';
+import type { City, SortOption } from '../../const';
 import type { AppDispatch } from '../../store';
 import { changeCity } from '../../store/action';
 import { selectCity, selectCityOffers, selectFavoriteOffers } from '../../store/selectors';
 import type { Offer } from '../../types/offer';
+
+const SORT_COMPARATORS: Record<Exclude<SortOption, 'Popular'>, (first: Offer, second: Offer) => number> = {
+  'Price: low to high': (first, second) => first.price - second.price,
+  'Price: high to low': (first, second) => second.price - first.price,
+  'Top rated first': (first, second) => second.rating - first.rating,
+};
 
 function MainPage(): JSX.Element {
   const city = useSelector(selectCity);
@@ -18,7 +25,12 @@ function MainPage(): JSX.Element {
   const favoriteCount = useSelector(selectFavoriteOffers).length;
   const dispatch = useDispatch<AppDispatch>();
   const [activeOfferId, setActiveOfferId] = useState<Offer['id'] | null>(null);
+  const [sortOption, setSortOption] = useState<SortOption>('Popular');
   const isEmpty = offers.length === 0;
+  const sortedOffers = useMemo(
+    () => sortOption === 'Popular' ? offers : [...offers].sort(SORT_COMPARATORS[sortOption]),
+    [offers, sortOption]
+  );
 
   function handleCityChange(nextCity: City): void {
     setActiveOfferId(null);
@@ -77,12 +89,9 @@ function MainPage(): JSX.Element {
                 <b className="places__found">
                   {offers.length} {offers.length === 1 ? 'place' : 'places'} to stay in {city}
                 </b>
-                <div className="places__sorting">
-                  <span className="places__sorting-caption">Sort by</span>{' '}
-                  <span className="places__sorting-type">Popular</span>
-                </div>
+                <SortOptions value={sortOption} onChange={setSortOption} />
                 <OffersList
-                  offers={offers}
+                  offers={sortedOffers}
                   activeOfferId={activeOfferId}
                   onActiveOfferChange={setActiveOfferId}
                 />
