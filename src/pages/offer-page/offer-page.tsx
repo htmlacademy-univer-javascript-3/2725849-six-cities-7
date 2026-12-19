@@ -1,39 +1,42 @@
 import classNames from 'classnames';
 import { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { useParams } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { Navigate, useParams } from 'react-router-dom';
 import Header from '../../components/header/header';
 import OfferMap from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
+import ReviewForm from '../../components/review-form/review-form';
 import ReviewsList from '../../components/reviews-list/reviews-list';
 import Spinner from '../../components/spinner/spinner';
+import { AppRoute, AuthorizationStatus } from '../../const';
 import type { AppDispatch } from '../../store';
-import { fetchOffer } from '../../store/api-actions';
+import { fetchOffer, postReview } from '../../store/api-actions';
+import { selectAuthorizationStatus } from '../../store/selectors';
 import type { Offer, OfferDetails } from '../../types/offer';
-import type { Review } from '../../types/review';
+import type { NewReview, Review } from '../../types/review';
 import { getRatingWidth } from '../../utils';
-import NotFoundPage from '../not-found-page/not-found-page';
 
-const NEARBY_OFFERS_COUNT = 3;
-
-type OfferPageProps = {
-  offers: Offer[];
-};
-
-type OfferContentProps = OfferPageProps & {
+type OfferContentProps = {
   id: Offer['id'];
 };
 
 type OfferState =
   | { status: 'loading' | 'error' | 'not-found' }
-  | { status: 'ready'; offer: OfferDetails; reviews: Review[] };
+  | { status: 'ready'; offer: OfferDetails; reviews: Review[]; nearbyOffers: Offer[] };
 
-function OfferContent({ id, offers }: OfferContentProps): JSX.Element {
+function OfferContent({ id }: OfferContentProps): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
+  const authorizationStatus = useSelector(selectAuthorizationStatus);
+  const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
+  const isAuthorizationKnown = authorizationStatus !== AuthorizationStatus.Unknown;
   const [state, setState] = useState<OfferState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!isAuthorizationKnown) {
+      return;
+    }
+
     let isCurrent = true;
     const request = dispatch(fetchOffer(id));
 
@@ -53,10 +56,18 @@ function OfferContent({ id, offers }: OfferContentProps): JSX.Element {
       isCurrent = false;
       request.abort();
     };
-  }, [attempt, dispatch, id]);
+  }, [attempt, dispatch, id, isAuthorizationKnown]);
+
+  function handleReviewSubmit(review: NewReview): Promise<void> {
+    return dispatch(postReview({ offerId: id, review })).unwrap().then((createdReview) => {
+      setState((current) => current.status === 'ready'
+        ? { ...current, reviews: [createdReview, ...current.reviews.filter((item) => item.id !== createdReview.id)] }
+        : current);
+    });
+  }
 
   if (state.status === 'not-found') {
-    return <NotFoundPage />;
+    return <Navigate to={AppRoute.NotFound} replace />;
   }
 
   if (state.status === 'error') {
@@ -78,11 +89,9 @@ function OfferContent({ id, offers }: OfferContentProps): JSX.Element {
     return <Spinner message="Loading offer…" />;
   }
 
-  const { offer, reviews } = state;
+  const { offer, reviews, nearbyOffers } = state;
   const { host } = offer;
-  const nearbyOffers = offers
-    .filter((item) => item.id !== offer.id && item.city.name === offer.city.name)
-    .slice(0, NEARBY_OFFERS_COUNT);
+  const isFavorite = isAuthorized && offer.isFavorite;
 
   return (
     <div className="page">
@@ -110,14 +119,14 @@ function OfferContent({ id, offers }: OfferContentProps): JSX.Element {
                 <h1 className="offer__name">{offer.title}</h1>
                 <button
                   className={classNames('offer__bookmark-button button', {
-                    'offer__bookmark-button--active': offer.isFavorite,
+                    'offer__bookmark-button--active': isFavorite,
                   })}
                   type="button"
                 >
                   <svg className="offer__bookmark-icon" width="31" height="33">
                     <use xlinkHref="#icon-bookmark"></use>
                   </svg>
-                  <span className="visually-hidden">{offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}</span>
+                  <span className="visually-hidden">{isFavorite ? 'In bookmarks' : 'To bookmarks'}</span>
                 </button>
               </div>
               <div className="offer__rating rating">
@@ -164,6 +173,7 @@ function OfferContent({ id, offers }: OfferContentProps): JSX.Element {
               </div>
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={reviews} />
+                {isAuthorized && <ReviewForm onSubmit={handleReviewSubmit} />}
               </section>
             </div>
           </div>
@@ -185,9 +195,9 @@ function OfferContent({ id, offers }: OfferContentProps): JSX.Element {
   );
 }
 
-function OfferPage({ offers }: OfferPageProps): JSX.Element {
+function OfferPage(): JSX.Element {
   const { id } = useParams<'id'>();
-  return id ? <OfferContent key={id} id={id} offers={offers} /> : <NotFoundPage />;
+  return id ? <OfferContent key={id} id={id} /> : <Navigate to={AppRoute.NotFound} replace />;
 }
 
 export default OfferPage;
