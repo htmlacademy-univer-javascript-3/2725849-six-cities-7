@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import CitiesList from '../../components/cities-list/cities-list';
 import Header from '../../components/header/header';
@@ -35,10 +35,10 @@ function MainPage(): JSX.Element {
     [offers, sortOption]
   );
 
-  function handleCityChange(nextCity: City): void {
+  const handleCityChange = useCallback((nextCity: City): void => {
     setActiveOfferId(null);
     dispatch(changeCity(nextCity));
-  }
+  }, [dispatch]);
 
   return (
     <div className="page page--gray page--main">

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Offer } from '../../types/offer';
 import PlaceCard from '../place-card/place-card';
 
@@ -8,7 +9,7 @@ type OffersListProps = {
   onActiveOfferChange?: (id: Offer['id'] | null) => void;
 };
 
-function OffersList({ offers, layout = 'cities', activeOfferId, onActiveOfferChange }: OffersListProps): JSX.Element {
+const OffersList = memo(({ offers, layout = 'cities', activeOfferId, onActiveOfferChange }: OffersListProps): JSX.Element => {
   const listClassName = layout === 'cities'
     ? 'cities__places-list places__list tabs__content'
     : 'near-places__list places__list';
@@ -26,6 +27,8 @@ function OffersList({ offers, layout = 'cities', activeOfferId, onActiveOfferCha
       ))}
     </div>
   );
-}
+});
+
+OffersList.displayName = 'OffersList';
 
 export default OffersList;

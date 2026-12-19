@@ -1,19 +1,19 @@
 import classNames from 'classnames';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import type { AppDispatch } from '../../store';
 import { logout } from '../../store/api-actions';
-import { selectAuthorizationStatus, selectFavoriteOffers, selectUser } from '../../store/selectors';
+import { selectAuthorizationStatus, selectFavoriteCount, selectUser } from '../../store/selectors';
 
 type HeaderProps = {
   isMainPage?: boolean;
 };
 
-function Header({ isMainPage = false }: HeaderProps): JSX.Element {
+const Header = memo(({ isMainPage = false }: HeaderProps): JSX.Element => {
   const user = useSelector(selectUser);
-  const favoriteCount = useSelector(selectFavoriteOffers).length;
+  const favoriteCount = useSelector(selectFavoriteCount);
   const authorizationStatus = useSelector(selectAuthorizationStatus);
   const dispatch = useDispatch<AppDispatch>();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -77,6 +77,8 @@ function Header({ isMainPage = false }: HeaderProps): JSX.Element {
       </div>
     </header>
   );
-}
+});
+
+Header.displayName = 'Header';
 
 export default Header;

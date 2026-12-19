@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useParams } from 'react-router-dom';
 import Header from '../../components/header/header';
@@ -31,6 +31,9 @@ function OfferContent({ id }: OfferContentProps): JSX.Element {
   const isAuthorizationKnown = authorizationStatus !== AuthorizationStatus.Unknown;
   const [state, setState] = useState<OfferState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const mapOffer = state.status === 'ready' ? state.offer : null;
+  const mapNearby = state.status === 'ready' ? state.nearbyOffers : null;
+  const mapOffers = useMemo(() => mapOffer && mapNearby ? [mapOffer, ...mapNearby] : [], [mapOffer, mapNearby]);
 
   useEffect(() => {
     if (!isAuthorizationKnown) {
@@ -180,7 +183,7 @@ function OfferContent({ id }: OfferContentProps): JSX.Element {
           <OfferMap
             className="offer__map map"
             center={offer.location}
-            offers={[offer, ...nearbyOffers]}
+            offers={mapOffers}
             activeOfferId={offer.id}
           />
         </section>
