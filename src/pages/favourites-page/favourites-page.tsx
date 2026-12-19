@@ -8,7 +8,7 @@ type FavoritesPageProps = {
 };
 
 function FavoritesPage({ offers }: FavoritesPageProps): JSX.Element {
-  const cities = Array.from(new Set(offers.map((offer) => offer.city)));
+  const cities = Array.from(new Set(offers.map((offer) => offer.city.name)));
 
   return (
     <div className="page">
@@ -55,7 +55,7 @@ function FavoritesPage({ offers }: FavoritesPageProps): JSX.Element {
                     </div>
                   </div>
                   <div className="favorites__places">
-                    {offers.filter((offer) => offer.city === city).map((offer) => (
+                    {offers.filter((offer) => offer.city.name === city).map((offer) => (
                       <PlaceCard key={offer.id} offer={offer} layout="favorites" />
                     ))}
                   </div>

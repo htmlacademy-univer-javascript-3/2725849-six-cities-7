@@ -6,11 +6,13 @@ import CitiesList from '../../components/cities-list/cities-list';
 import OfferMap from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
 import SortOptions from '../../components/sort-options/sort-options';
-import { AppRoute, CITIES, CITY_CENTERS } from '../../const';
+import Spinner from '../../components/spinner/spinner';
+import { AppRoute, CITIES, CITY_CENTERS, RequestStatus } from '../../const';
 import type { City, SortOption } from '../../const';
 import type { AppDispatch } from '../../store';
 import { changeCity } from '../../store/action';
-import { selectCity, selectCityOffers, selectFavoriteOffers } from '../../store/selectors';
+import { fetchOffers } from '../../store/api-actions';
+import { selectCity, selectCityOffers, selectFavoriteOffers, selectOffersStatus } from '../../store/selectors';
 import type { Offer } from '../../types/offer';
 
 const SORT_COMPARATORS: Record<Exclude<SortOption, 'Popular'>, (first: Offer, second: Offer) => number> = {
@@ -26,7 +28,9 @@ function MainPage(): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
   const [activeOfferId, setActiveOfferId] = useState<Offer['id'] | null>(null);
   const [sortOption, setSortOption] = useState<SortOption>('Popular');
-  const isEmpty = offers.length === 0;
+  const offersStatus = useSelector(selectOffersStatus);
+  const isLoading = offersStatus === RequestStatus.Idle || offersStatus === RequestStatus.Loading;
+  const isEmpty = offersStatus === RequestStatus.Success && offers.length === 0;
   const sortedOffers = useMemo(
     () => sortOption === 'Popular' ? offers : [...offers].sort(SORT_COMPARATORS[sortOption]),
     [offers, sortOption]
@@ -72,43 +76,56 @@ function MainPage(): JSX.Element {
         <div className="tabs">
           <CitiesList cities={CITIES} activeCity={city} onCityChange={handleCityChange} />
         </div>
-        <div className="cities">
-          <div className={classNames('cities__places-container container', { 'cities__places-container--empty': isEmpty })}>
-            {isEmpty ? (
-              <section className="cities__no-places">
-                <div className="cities__status-wrapper tabs__content">
-                  <b className="cities__status">No places to stay available</b>
-                  <p className="cities__status-description">
-                    We could not find any property available at the moment in {city}
-                  </p>
-                </div>
-              </section>
-            ) : (
-              <section className="cities__places places">
-                <h2 className="visually-hidden">Places</h2>
-                <b className="places__found">
-                  {offers.length} {offers.length === 1 ? 'place' : 'places'} to stay in {city}
-                </b>
-                <SortOptions value={sortOption} onChange={setSortOption} />
-                <OffersList
-                  offers={sortedOffers}
-                  activeOfferId={activeOfferId}
-                  onActiveOfferChange={setActiveOfferId}
-                />
-              </section>
-            )}
-            <div className="cities__right-section">
-              {!isEmpty && (
-                <OfferMap
-                  className="cities__map map"
-                  center={CITY_CENTERS[city]}
-                  offers={offers}
-                  activeOfferId={activeOfferId}
-                />
+        {offersStatus === RequestStatus.Error && (
+          <div className="container">
+            <p role="alert">Could not load offers. Please try again.</p>
+            <button type="button" onClick={() => {
+              void dispatch(fetchOffers());
+            }}
+            >Try again
+            </button>
+          </div>
+        )}
+        {isLoading && <Spinner />}
+        {offersStatus === RequestStatus.Success && (
+          <div className="cities">
+            <div className={classNames('cities__places-container container', { 'cities__places-container--empty': isEmpty })}>
+              {isEmpty ? (
+                <section className="cities__no-places">
+                  <div className="cities__status-wrapper tabs__content">
+                    <b className="cities__status">No places to stay available</b>
+                    <p className="cities__status-description">
+                      We could not find any property available at the moment in {city}
+                    </p>
+                  </div>
+                </section>
+              ) : (
+                <section className="cities__places places">
+                  <h2 className="visually-hidden">Places</h2>
+                  <b className="places__found">
+                    {offers.length} {offers.length === 1 ? 'place' : 'places'} to stay in {city}
+                  </b>
+                  <SortOptions value={sortOption} onChange={setSortOption} />
+                  <OffersList
+                    offers={sortedOffers}
+                    activeOfferId={activeOfferId}
+                    onActiveOfferChange={setActiveOfferId}
+                  />
+                </section>
               )}
+              <div className="cities__right-section">
+                {!isEmpty && (
+                  <OfferMap
+                    className="cities__map map"
+                    center={CITY_CENTERS[city]}
+                    offers={offers}
+                    activeOfferId={activeOfferId}
+                  />
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </main>
     </div>
   );

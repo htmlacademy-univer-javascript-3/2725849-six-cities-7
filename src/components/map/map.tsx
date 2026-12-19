@@ -23,7 +23,7 @@ const activePin = icon({
 type OfferMapProps = {
   className: string;
   center: Coordinates;
-  offers: Offer[];
+  offers: Pick<Offer, 'id' | 'title' | 'location'>[];
   activeOfferId?: Offer['id'] | null;
 };
 

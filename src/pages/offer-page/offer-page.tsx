@@ -1,12 +1,16 @@
 import classNames from 'classnames';
+import { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
 import OfferMap from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
-import ReviewForm from '../../components/review-form/review-form';
 import ReviewsList from '../../components/reviews-list/reviews-list';
+import Spinner from '../../components/spinner/spinner';
 import { AppRoute } from '../../const';
-import { reviewsByOffer } from '../../mocks/reviews';
-import type { Offer } from '../../types/offer';
+import type { AppDispatch } from '../../store';
+import { fetchOffer } from '../../store/api-actions';
+import type { Offer, OfferDetails } from '../../types/offer';
+import type { Review } from '../../types/review';
 import { getRatingWidth } from '../../utils';
 import NotFoundPage from '../not-found-page/not-found-page';
 
@@ -16,18 +20,68 @@ type OfferPageProps = {
   offers: Offer[];
 };
 
-function OfferPage({ offers }: OfferPageProps): JSX.Element {
-  const { id } = useParams<'id'>();
-  const offer = offers.find((item) => item.id === id);
+type OfferContentProps = OfferPageProps & {
+  id: Offer['id'];
+};
 
-  if (!offer) {
+type OfferState =
+  | { status: 'loading' | 'error' | 'not-found' }
+  | { status: 'ready'; offer: OfferDetails; reviews: Review[] };
+
+function OfferContent({ id, offers }: OfferContentProps): JSX.Element {
+  const dispatch = useDispatch<AppDispatch>();
+  const [state, setState] = useState<OfferState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let isCurrent = true;
+    const request = dispatch(fetchOffer(id));
+
+    void request.then((action) => {
+      if (!isCurrent) {
+        return;
+      }
+
+      if (fetchOffer.fulfilled.match(action)) {
+        setState({ status: 'ready', ...action.payload });
+      } else {
+        setState({ status: action.payload === 'not-found' ? 'not-found' : 'error' });
+      }
+    });
+
+    return () => {
+      isCurrent = false;
+      request.abort();
+    };
+  }, [attempt, dispatch, id]);
+
+  if (state.status === 'not-found') {
     return <NotFoundPage />;
   }
 
+  if (state.status === 'error') {
+    return (
+      <div className="container">
+        <p role="alert">Could not load the offer. Please try again.</p>
+        <button type="button" onClick={() => {
+          setState({ status: 'loading' });
+          setAttempt((count) => count + 1);
+        }}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  if (state.status !== 'ready') {
+    return <Spinner message="Loading offer…" />;
+  }
+
+  const { offer, reviews } = state;
   const { host } = offer;
-  const reviews = reviewsByOffer[offer.id] ?? [];
   const nearbyOffers = offers
-    .filter((item) => item.id !== offer.id && item.city === offer.city)
+    .filter((item) => item.id !== offer.id && item.city.name === offer.city.name)
     .slice(0, NEARBY_OFFERS_COUNT);
 
   return (
@@ -64,7 +118,7 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {offer.images.map((image) => (
+              {offer.images.slice(0, 6).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={offer.title} />
                 </div>
@@ -113,7 +167,7 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
               <div className="offer__inside">
                 <h2 className="offer__inside-title">What&apos;s inside</h2>
                 <ul className="offer__inside-list">
-                  {offer.amenities.map((amenity) => (
+                  {offer.goods.map((amenity) => (
                     <li className="offer__inside-item" key={amenity}>{amenity}</li>
                   ))}
                 </ul>
@@ -125,7 +179,7 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
                     'offer__avatar-wrapper--pro': host.isPro,
                   })}
                   >
-                    <img className="offer__avatar user__avatar" src={host.avatar} width="74" height="74" alt="Host avatar" />
+                    <img className="offer__avatar user__avatar" src={host.avatarUrl} width="74" height="74" alt="Host avatar" />
                   </div>
                   <span className="offer__user-name">{host.name}</span>
                   {host.isPro && <span className="offer__user-status">Pro</span>}
@@ -136,7 +190,6 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
               </div>
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={reviews} />
-                <ReviewForm key={offer.id} />
               </section>
             </div>
           </div>
@@ -156,6 +209,11 @@ function OfferPage({ offers }: OfferPageProps): JSX.Element {
       </main>
     </div>
   );
+}
+
+function OfferPage({ offers }: OfferPageProps): JSX.Element {
+  const { id } = useParams<'id'>();
+  return id ? <OfferContent key={id} id={id} offers={offers} /> : <NotFoundPage />;
 }
 
 export default OfferPage;

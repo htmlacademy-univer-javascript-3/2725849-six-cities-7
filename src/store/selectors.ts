@@ -3,10 +3,11 @@ import type { RootState } from './index';
 
 export const selectCity = (state: RootState) => state.city;
 export const selectOffers = (state: RootState) => state.offers;
+export const selectOffersStatus = (state: RootState) => state.offersStatus;
 
 export const selectCityOffers = createSelector(
   [selectOffers, selectCity],
-  (offers, city) => offers.filter((offer) => offer.city === city)
+  (offers, city) => offers.filter((offer) => offer.city.name === city)
 );
 
 export const selectFavoriteOffers = createSelector(
