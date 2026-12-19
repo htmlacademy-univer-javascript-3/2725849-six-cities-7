@@ -10,6 +10,14 @@ export enum AppRoute {
 export enum APIRoute {
   Offers = '/offers',
   Comments = '/comments',
+  Login = '/login',
+  Logout = '/logout',
+}
+
+export enum AuthorizationStatus {
+  Unknown = 'unknown',
+  Auth = 'auth',
+  NoAuth = 'no-auth',
 }
 
 export enum RequestStatus {

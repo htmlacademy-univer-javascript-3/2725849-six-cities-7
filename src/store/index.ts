@@ -1,4 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
+import type { AnyAction, ThunkAction } from '@reduxjs/toolkit';
+import type { AxiosInstance } from 'axios';
 import { createAPI } from '../services/api';
 import { reducer } from './reducer';
 
@@ -13,3 +15,5 @@ export const store = configureStore({
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
+
+export type AppThunk<Result> = ThunkAction<Result, RootState, AxiosInstance, AnyAction>;
