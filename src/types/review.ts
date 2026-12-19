@@ -7,3 +7,5 @@ export type Review = {
   comment: string;
   rating: number;
 };
+
+export type NewReview = Pick<Review, 'comment' | 'rating'>;

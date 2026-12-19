@@ -5,10 +5,12 @@ import { StatusCodes } from 'http-status-codes';
 import { APIRoute, AuthorizationStatus } from '../const';
 import { dropToken, saveToken } from '../services/token';
 import type { Offer, OfferDetails } from '../types/offer';
-import type { Review } from '../types/review';
+import type { NewReview, Review } from '../types/review';
 import type { AuthInfo, LoginData } from '../types/user';
 import { setAuthorizationStatus } from './action';
 import type { AppThunk } from './index';
+
+const NEARBY_OFFERS_COUNT = 3;
 
 type ThunkConfig = {
   extra: AxiosInstance;
@@ -17,6 +19,7 @@ type ThunkConfig = {
 
 type OfferData = {
   offer: OfferDetails;
+  nearbyOffers: Offer[];
   reviews: Review[];
 };
 
@@ -45,8 +48,16 @@ export const fetchOffer = createAsyncThunk<OfferData, Offer['id'], ThunkConfig>(
       return rejectWithValue('not-found');
     }
 
-    const { data: reviews } = await api.get<Review[]>(`${APIRoute.Comments}/${offerId}`, { signal });
-    return { offer: response.data, reviews };
+    const [nearbyResponse, reviewsResponse] = await Promise.all([
+      api.get<Offer[]>(`${APIRoute.Offers}/${offerId}/nearby`, { signal }),
+      api.get<Review[]>(`${APIRoute.Comments}/${offerId}`, { signal }),
+    ]);
+
+    return {
+      offer: response.data,
+      nearbyOffers: nearbyResponse.data.filter((offer) => offer.id !== id).slice(0, NEARBY_OFFERS_COUNT),
+      reviews: reviewsResponse.data,
+    };
   }
 );
 
@@ -94,5 +105,13 @@ export const logout = createAsyncThunk<void, void, ThunkConfig>(
     dropToken();
     dispatch(setAuthorizationStatus({ authorizationStatus: AuthorizationStatus.NoAuth, user: null }));
     void dispatch(fetchOffers());
+  }
+);
+
+export const postReview = createAsyncThunk<Review, { offerId: string; review: NewReview }, ThunkConfig>(
+  'offer/postReview',
+  async ({ offerId, review }, { extra: api, signal }) => {
+    const { data } = await api.post<Review>(`${APIRoute.Comments}/${encodeURIComponent(offerId)}`, review, { signal });
+    return data;
   }
 );
