@@ -2,6 +2,7 @@ import classNames from 'classnames';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useParams } from 'react-router-dom';
+import BookmarkButton from '../../components/bookmark-button/bookmark-button';
 import Header from '../../components/header/header';
 import OfferMap from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
@@ -94,7 +95,6 @@ function OfferContent({ id }: OfferContentProps): JSX.Element {
 
   const { offer, reviews, nearbyOffers } = state;
   const { host } = offer;
-  const isFavorite = isAuthorized && offer.isFavorite;
 
   return (
     <div className="page">
@@ -120,17 +120,7 @@ function OfferContent({ id }: OfferContentProps): JSX.Element {
               )}
               <div className="offer__name-wrapper">
                 <h1 className="offer__name">{offer.title}</h1>
-                <button
-                  className={classNames('offer__bookmark-button button', {
-                    'offer__bookmark-button--active': isFavorite,
-                  })}
-                  type="button"
-                >
-                  <svg className="offer__bookmark-icon" width="31" height="33">
-                    <use xlinkHref="#icon-bookmark"></use>
-                  </svg>
-                  <span className="visually-hidden">{isFavorite ? 'In bookmarks' : 'To bookmarks'}</span>
-                </button>
+                <BookmarkButton offerId={offer.id} layout="offer" />
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">

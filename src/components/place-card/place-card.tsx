@@ -4,6 +4,7 @@ import { generatePath, Link } from 'react-router-dom';
 import { AppRoute } from '../../const';
 import type { Offer } from '../../types/offer';
 import { getRatingWidth } from '../../utils';
+import BookmarkButton from '../bookmark-button/bookmark-button';
 
 type PlaceCardProps = {
   offer: Offer;
@@ -53,17 +54,7 @@ const PlaceCard = memo(({ offer, layout = 'cities', isActive, onActiveOfferChang
             <b className="place-card__price-value">&euro;{offer.price}</b>
             <span className="place-card__price-text">&#47;&nbsp;night</span>
           </div>
-          <button
-            className={classNames('place-card__bookmark-button button', {
-              'place-card__bookmark-button--active': offer.isFavorite,
-            })}
-            type="button"
-          >
-            <svg className="place-card__bookmark-icon" width="18" height="19">
-              <use xlinkHref="#icon-bookmark"></use>
-            </svg>
-            <span className="visually-hidden">{offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}</span>
-          </button>
+          <BookmarkButton offerId={offer.id} layout="place-card" />
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
