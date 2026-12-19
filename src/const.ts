@@ -7,6 +7,18 @@ export enum AppRoute {
   Offer = '/offer/:id',
 }
 
+export enum APIRoute {
+  Offers = '/offers',
+  Comments = '/comments',
+}
+
+export enum RequestStatus {
+  Idle = 'idle',
+  Loading = 'loading',
+  Success = 'success',
+  Error = 'error',
+}
+
 export const MAX_RATING = 5;
 
 export const CITIES = ['Paris', 'Cologne', 'Brussels', 'Amsterdam', 'Hamburg', 'Dusseldorf'] as const;

@@ -1,9 +1,9 @@
+import type { UserProfile } from './user';
+
 export type Review = {
   id: string;
-  author: string;
-  avatar: string;
-  rating: number;
-  text: string;
   date: string;
-  dateLabel: string;
+  user: UserProfile;
+  comment: string;
+  rating: number;
 };
