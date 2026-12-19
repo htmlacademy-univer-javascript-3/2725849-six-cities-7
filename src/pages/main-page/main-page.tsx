@@ -1,6 +1,7 @@
 import classNames from 'classnames';
 import { useCallback, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import CitiesEmpty from '../../components/cities-empty/cities-empty';
 import CitiesList from '../../components/cities-list/cities-list';
 import Header from '../../components/header/header';
 import OfferMap from '../../components/map/map';
@@ -64,14 +65,7 @@ function MainPage(): JSX.Element {
           <div className="cities">
             <div className={classNames('cities__places-container container', { 'cities__places-container--empty': isEmpty })}>
               {isEmpty ? (
-                <section className="cities__no-places">
-                  <div className="cities__status-wrapper tabs__content">
-                    <b className="cities__status">No places to stay available</b>
-                    <p className="cities__status-description">
-                      We could not find any property available at the moment in {city}
-                    </p>
-                  </div>
-                </section>
+                <CitiesEmpty city={city} />
               ) : (
                 <section className="cities__places places">
                   <h2 className="visually-hidden">Places</h2>

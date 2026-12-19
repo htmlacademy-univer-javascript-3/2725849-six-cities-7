@@ -10,6 +10,7 @@ export enum AppRoute {
 
 export enum APIRoute {
   Offers = '/offers',
+  Favorites = '/favorite',
   Comments = '/comments',
   Login = '/login',
   Logout = '/logout',
