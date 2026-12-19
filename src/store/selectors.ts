@@ -14,3 +14,6 @@ export const selectFavoriteOffers = createSelector(
   [selectOffers],
   (offers) => offers.filter((offer) => offer.isFavorite)
 );
+
+export const selectAuthorizationStatus = (state: RootState) => state.authorizationStatus;
+export const selectUser = (state: RootState) => state.user;

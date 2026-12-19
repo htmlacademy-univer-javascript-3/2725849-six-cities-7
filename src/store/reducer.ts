@@ -1,8 +1,9 @@
 import { createReducer } from '@reduxjs/toolkit';
-import { RequestStatus } from '../const';
+import { AuthorizationStatus, RequestStatus } from '../const';
 import type { City } from '../const';
 import type { Offer } from '../types/offer';
-import { changeCity } from './action';
+import type { AuthUser } from '../types/user';
+import { changeCity, setAuthorizationStatus } from './action';
 import { fetchOffers } from './api-actions';
 
 type OffersState = {
@@ -10,6 +11,8 @@ type OffersState = {
   offers: Offer[];
   offersStatus: RequestStatus;
   offersRequestId: string | null;
+  authorizationStatus: AuthorizationStatus;
+  user: AuthUser | null;
 };
 
 const initialState: OffersState = {
@@ -17,12 +20,18 @@ const initialState: OffersState = {
   offers: [],
   offersStatus: RequestStatus.Idle,
   offersRequestId: null,
+  authorizationStatus: AuthorizationStatus.Unknown,
+  user: null,
 };
 
 export const reducer = createReducer(initialState, (builder) => {
   builder
     .addCase(changeCity, (state, action) => {
       state.city = action.payload;
+    })
+    .addCase(setAuthorizationStatus, (state, { payload }) => {
+      state.authorizationStatus = payload.authorizationStatus;
+      state.user = payload.user;
     })
     .addCase(fetchOffers.pending, (state, action) => {
       state.offersStatus = RequestStatus.Loading;

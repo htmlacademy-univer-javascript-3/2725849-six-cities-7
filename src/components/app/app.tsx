@@ -21,7 +21,7 @@ function App(): JSX.Element {
         <Route
           path={AppRoute.Favorites}
           element={
-            <PrivateRoute isAuthorized={false}>
+            <PrivateRoute>
               <FavoritesPage offers={favorites} />
             </PrivateRoute>
           }

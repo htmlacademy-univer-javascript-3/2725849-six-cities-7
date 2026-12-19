@@ -1,18 +1,18 @@
 import classNames from 'classnames';
 import { useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
 import CitiesList from '../../components/cities-list/cities-list';
+import Header from '../../components/header/header';
 import OfferMap from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
 import SortOptions from '../../components/sort-options/sort-options';
 import Spinner from '../../components/spinner/spinner';
-import { AppRoute, CITIES, CITY_CENTERS, RequestStatus } from '../../const';
+import { CITIES, CITY_CENTERS, RequestStatus } from '../../const';
 import type { City, SortOption } from '../../const';
 import type { AppDispatch } from '../../store';
 import { changeCity } from '../../store/action';
 import { fetchOffers } from '../../store/api-actions';
-import { selectCity, selectCityOffers, selectFavoriteOffers, selectOffersStatus } from '../../store/selectors';
+import { selectCity, selectCityOffers, selectOffersStatus } from '../../store/selectors';
 import type { Offer } from '../../types/offer';
 
 const SORT_COMPARATORS: Record<Exclude<SortOption, 'Popular'>, (first: Offer, second: Offer) => number> = {
@@ -24,7 +24,6 @@ const SORT_COMPARATORS: Record<Exclude<SortOption, 'Popular'>, (first: Offer, se
 function MainPage(): JSX.Element {
   const city = useSelector(selectCity);
   const offers = useSelector(selectCityOffers);
-  const favoriteCount = useSelector(selectFavoriteOffers).length;
   const dispatch = useDispatch<AppDispatch>();
   const [activeOfferId, setActiveOfferId] = useState<Offer['id'] | null>(null);
   const [sortOption, setSortOption] = useState<SortOption>('Popular');
@@ -43,33 +42,7 @@ function MainPage(): JSX.Element {
 
   return (
     <div className="page page--gray page--main">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <a className="header__logo-link header__logo-link--active">
-                <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
-              </a>
-            </div>
-            <nav className="header__nav">
-              <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                    <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">{favoriteCount}</span>
-                  </Link>
-                </li>
-                <li className="header__nav-item">
-                  <Link className="header__nav-link" to={AppRoute.Login}>
-                    <span className="header__signout">Sign out</span>
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </div>
-        </div>
-      </header>
+      <Header isMainPage />
 
       <main className={classNames('page__main page__main--index', { 'page__main--index-empty': isEmpty })}>
         <h1 className="visually-hidden">Cities</h1>
