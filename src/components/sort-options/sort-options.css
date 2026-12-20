@@ -1,0 +1,14 @@
+.places__options--custom .places__option {
+  padding: 0;
+}
+
+.places__option-button.button {
+  display: block;
+  width: 100%;
+  padding: 14px 16px 10px;
+  text-align: left;
+}
+
+.places__option-button:focus-visible {
+  background-color: #f2f2f2;
+}

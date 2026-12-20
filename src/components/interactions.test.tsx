@@ -82,21 +82,26 @@ describe('interactive components', () => {
 });
 
 describe('ReviewForm', () => {
-  it('requires a rating and at least 50 characters', async () => {
+  it('requires a rating and a comment of 50 to 300 characters', async () => {
     const user = userEvent.setup();
     render(<ReviewForm onSubmit={vi.fn()} />);
     const text = screen.getByLabelText('Your review');
     const submit = screen.getByRole('button', { name: 'Submit' });
 
     fireEvent.change(text, { target: { value: 'a'.repeat(49) } });
-    await user.click(screen.getByRole('radio', { name: 'perfect' }));
+    const rating = screen.getByRole('radio', { name: 'perfect' });
+    expect(rating).toHaveAttribute('id', '5-stars');
+    await user.click(rating);
     expect(submit).toBeDisabled();
 
     fireEvent.change(text, { target: { value: 'a'.repeat(50) } });
     expect(submit).toBeEnabled();
-    expect(text).toHaveAttribute('maxlength', '300');
+    fireEvent.change(text, { target: { value: 'a'.repeat(300) } });
+    expect(submit).toBeEnabled();
+    expect(text).toHaveAttribute('aria-invalid', 'false');
     fireEvent.change(text, { target: { value: 'a'.repeat(301) } });
     expect(submit).toBeDisabled();
+    expect(text).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('disables editing while sending and clears the form on success', async () => {

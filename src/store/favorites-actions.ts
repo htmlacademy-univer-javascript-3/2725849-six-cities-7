@@ -17,17 +17,19 @@ type FavoriteResponse = Omit<Offer, 'previewImage'> & {
   images?: string[];
 };
 
-export const fetchFavorites = createAsyncThunk<Offer[], void, FavoritesThunkConfig>(
+export const fetchFavorites = createAsyncThunk<Offer[], true | void, FavoritesThunkConfig>(
   'favorites/fetch',
   async (_, { extra: api, signal }) => {
     const { data } = await api.get<Offer[]>(APIRoute.Favorites, { signal });
     return data;
   },
   {
-    condition: (_, { getState }) => {
+    condition: (refresh, { getState }) => {
       const { favorites, user } = getState();
       return user.authorizationStatus === AuthorizationStatus.Auth
-        && (favorites.status === RequestStatus.Idle || favorites.status === RequestStatus.Error);
+        && favorites.status !== RequestStatus.Loading
+        && Object.keys(favorites.pendingById).length === 0
+        && (refresh === true || favorites.status === RequestStatus.Idle || favorites.status === RequestStatus.Error);
     },
   }
 );

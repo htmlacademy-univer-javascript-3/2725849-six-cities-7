@@ -2,6 +2,7 @@ import classNames from 'classnames';
 import { useId, useRef, useState } from 'react';
 import { SORT_OPTIONS } from '../../const';
 import type { SortOption } from '../../const';
+import './sort-options.css';
 
 type SortOptionsProps = {
   value: SortOption;
@@ -42,9 +43,9 @@ function SortOptions({ value, onChange }: SortOptionsProps): JSX.Element {
         hidden={!isOpen}
       >
         {SORT_OPTIONS.map((option) => (
-          <li key={option}>
+          <li key={option} className={classNames('places__option', { 'places__option--active': value === option })}>
             <button
-              className={classNames('button places__option', { 'places__option--active': value === option })}
+              className="button places__option-button"
               type="button"
               aria-pressed={value === option}
               onClick={() => handleSelect(option)}
