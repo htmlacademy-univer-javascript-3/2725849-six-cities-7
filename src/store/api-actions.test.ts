@@ -15,6 +15,20 @@ describe('fetchOffers', () => {
     expect(store.getState().offers.offersStatus).toBe(RequestStatus.Success);
   });
 
+  it('keeps previously loaded offers when the server returns a non-array', async () => {
+    const { store, apiMock } = createTestStore();
+    const offers = [makeOffer()];
+    apiMock.onGet('/offers').replyOnce(200, offers);
+    apiMock.onGet('/offers').reply(200, { invalid: true });
+    await store.dispatch(fetchOffers()).unwrap();
+
+    const action = await store.dispatch(fetchOffers());
+
+    expect(fetchOffers.rejected.match(action)).toBe(true);
+    expect(store.getState().offers.offersStatus).toBe(RequestStatus.Error);
+    expect(store.getState().offers.offers).toEqual(offers);
+  });
+
   it('updates the request status when the server is unavailable', async () => {
     const { store, apiMock } = createTestStore();
     apiMock.onGet('/offers').networkError();
@@ -93,6 +107,27 @@ describe('favorites actions', () => {
     apiMock.onGet('/favorite').reply(200, offers);
 
     await expect(store.dispatch(fetchFavorites()).unwrap()).resolves.toEqual(offers);
+    expect(store.getState().favorites.offers).toEqual(offers);
+  });
+
+  it('treats a successful response without a body as an empty list', async () => {
+    const { store, apiMock } = createTestStore(AuthorizationStatus.Auth);
+    apiMock.onGet('/favorite').reply(204);
+
+    await expect(store.dispatch(fetchFavorites()).unwrap()).resolves.toEqual([]);
+    expect(store.getState().favorites.offers).toEqual([]);
+  });
+
+  it('reports a malformed favorites response without replacing the saved list', async () => {
+    const { store, apiMock } = createTestStore(AuthorizationStatus.Auth);
+    const offers = [makeOffer({ isFavorite: true })];
+    apiMock.onGet('/favorite').replyOnce(200, offers);
+    apiMock.onGet('/favorite').reply(200, { invalid: true });
+    await store.dispatch(fetchFavorites()).unwrap();
+
+    const action = await store.dispatch(fetchFavorites(true));
+
+    expect(fetchFavorites.rejected.match(action)).toBe(true);
     expect(store.getState().favorites.offers).toEqual(offers);
   });
 

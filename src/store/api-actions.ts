@@ -26,8 +26,13 @@ type OfferData = {
 export const fetchOffers = createAsyncThunk<Offer[], void, ThunkConfig>(
   'offers/fetch',
   async (_, { extra: api, signal }) => {
-    const { data } = await api.get<Offer[]>(APIRoute.Offers, { signal });
-    return data;
+    const { data } = await api.get<unknown>(APIRoute.Offers, { signal });
+
+    if (!Array.isArray(data)) {
+      throw new Error('Invalid offers response.');
+    }
+
+    return data as Offer[];
   }
 );
 

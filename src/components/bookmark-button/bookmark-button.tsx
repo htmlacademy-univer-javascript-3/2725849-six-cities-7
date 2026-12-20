@@ -10,15 +10,18 @@ import type { Offer } from '../../types/offer';
 
 type BookmarkButtonProps = {
   offerId: Offer['id'];
+  initialIsFavorite?: boolean;
   layout: 'place-card' | 'offer';
 };
 
-function BookmarkButton({ offerId, layout }: BookmarkButtonProps): JSX.Element {
+function BookmarkButton({ offerId, initialIsFavorite, layout }: BookmarkButtonProps): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const authorization = useSelector(selectAuthorizationStatus);
   const favoritesStatus = useSelector(selectFavoritesStatus);
-  const isFavorite = useSelector((state: RootState) => selectFavoriteIds(state).has(offerId));
+  const isFavorite = useSelector((state: RootState) => state.favorites.favoriteStatusById[offerId]
+    ?? initialIsFavorite
+    ?? selectFavoriteIds(state).has(offerId));
   const isUpdating = useSelector((state: RootState) => Boolean(state.favorites.pendingById[offerId]));
   const [error, setError] = useState('');
   const isAuthorized = authorization === AuthorizationStatus.Auth;
@@ -38,8 +41,9 @@ function BookmarkButton({ offerId, layout }: BookmarkButtonProps): JSX.Element {
     const ready = favoritesStatus === RequestStatus.Success
       ? Promise.resolve()
       : dispatch(fetchFavorites()).unwrap();
+    const target = initialIsFavorite === undefined ? offerId : { id: offerId, initialIsFavorite };
     void ready
-      .then(() => dispatch(toggleFavorite(offerId)).unwrap())
+      .then(() => dispatch(toggleFavorite(target)).unwrap())
       .catch(() => setError('Could not update favorites. Try again.'));
   }
 

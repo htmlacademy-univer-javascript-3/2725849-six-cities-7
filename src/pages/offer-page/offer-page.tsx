@@ -8,13 +8,14 @@ import OfferMap from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
 import ReviewForm from '../../components/review-form/review-form';
 import ReviewsList from '../../components/reviews-list/reviews-list';
+import type { ReviewListItem } from '../../components/reviews-list/reviews-list';
 import Spinner from '../../components/spinner/spinner';
 import { AppRoute, AuthorizationStatus, OFFER_TYPE_LABELS } from '../../const';
 import type { AppDispatch } from '../../store';
 import { fetchOffer, postReview } from '../../store/api-actions';
 import { selectAuthorizationStatus } from '../../store/selectors';
 import type { Offer, OfferDetails } from '../../types/offer';
-import type { NewReview, Review } from '../../types/review';
+import type { NewReview } from '../../types/review';
 import { getRatingWidth } from '../../utils';
 
 type OfferContentProps = {
@@ -23,13 +24,12 @@ type OfferContentProps = {
 
 type OfferState =
   | { status: 'loading' | 'error' | 'not-found' }
-  | { status: 'ready'; offer: OfferDetails; reviews: Review[]; nearbyOffers: Offer[] };
+  | { status: 'ready'; offer: OfferDetails; reviews: ReviewListItem[]; nearbyOffers: Offer[] };
 
 function OfferContent({ id }: OfferContentProps): JSX.Element {
   const dispatch = useDispatch<AppDispatch>();
   const authorizationStatus = useSelector(selectAuthorizationStatus);
   const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
-  const isAuthorizationKnown = authorizationStatus !== AuthorizationStatus.Unknown;
   const [state, setState] = useState<OfferState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const mapOffer = state.status === 'ready' ? state.offer : null;
@@ -37,10 +37,6 @@ function OfferContent({ id }: OfferContentProps): JSX.Element {
   const mapOffers = useMemo(() => mapOffer && mapNearby ? [mapOffer, ...mapNearby] : [], [mapOffer, mapNearby]);
 
   useEffect(() => {
-    if (!isAuthorizationKnown) {
-      return;
-    }
-
     let isCurrent = true;
     const request = dispatch(fetchOffer(id));
 
@@ -60,12 +56,16 @@ function OfferContent({ id }: OfferContentProps): JSX.Element {
       isCurrent = false;
       request.abort();
     };
-  }, [attempt, dispatch, id, isAuthorizationKnown]);
+  }, [attempt, dispatch, id]);
 
   function handleReviewSubmit(review: NewReview): Promise<void> {
-    return dispatch(postReview({ offerId: id, review })).unwrap().then((createdReview) => {
+    const request = dispatch(postReview({ offerId: id, review }));
+
+    return request.unwrap().then((createdReview) => {
+      const submittedReview = { ...createdReview, displayKey: request.requestId };
+
       setState((current) => current.status === 'ready'
-        ? { ...current, reviews: [createdReview, ...current.reviews.filter((item) => item.id !== createdReview.id)] }
+        ? { ...current, reviews: [submittedReview, ...current.reviews] }
         : current);
     });
   }
@@ -120,7 +120,7 @@ function OfferContent({ id }: OfferContentProps): JSX.Element {
               )}
               <div className="offer__name-wrapper">
                 <h1 className="offer__name">{offer.title}</h1>
-                <BookmarkButton offerId={offer.id} layout="offer" />
+                <BookmarkButton offerId={offer.id} initialIsFavorite={offer.isFavorite} layout="offer" />
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">

@@ -78,7 +78,7 @@ describe('favoritesReducer', () => {
 
   it('starts with an empty list and no requests', () => {
     expect(favoritesReducer(undefined, unknownAction)).toEqual({
-      offers: [], status: RequestStatus.Idle, requestId: null, pendingById: {},
+      offers: [], status: RequestStatus.Idle, requestId: null, pendingById: {}, favoriteStatusById: {},
     });
   });
 
@@ -108,8 +108,10 @@ describe('favoritesReducer', () => {
 
     expect(add.pendingById[offer.id]).toBe('add');
     expect(saved.offers).toEqual([offer]);
+    expect(saved.favoriteStatusById[offer.id]).toBe(true);
     expect(saved.pendingById[offer.id]).toBeUndefined();
     expect(removed.offers).toEqual([]);
+    expect(removed.favoriteStatusById[offer.id]).toBe(false);
   });
 
   it('unlocks the button and retains the list on a rejected change', () => {
