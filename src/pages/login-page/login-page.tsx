@@ -2,9 +2,11 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, Navigate } from 'react-router-dom';
+import Header from '../../components/header/header';
 import Spinner from '../../components/spinner/spinner';
-import { AppRoute, AuthorizationStatus } from '../../const';
+import { AppRoute, AuthorizationStatus, CITIES } from '../../const';
 import type { AppDispatch } from '../../store';
+import { changeCity } from '../../store/action';
 import { login } from '../../store/api-actions';
 import { selectAuthorizationStatus } from '../../store/selectors';
 
@@ -16,6 +18,7 @@ function LoginPage(): JSX.Element {
   const status = useSelector(selectAuthorizationStatus);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [city] = useState(() => CITIES[Math.floor(Math.random() * CITIES.length)]);
 
   if (status === AuthorizationStatus.Auth) {
     return <Navigate to={AppRoute.Main} replace />;
@@ -51,17 +54,7 @@ function LoginPage(): JSX.Element {
 
   return (
     <div className="page page--gray page--login">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={AppRoute.Main}>
-                <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <main className="page__main page__main--login">
         <div className="page__login-container container">
@@ -82,8 +75,8 @@ function LoginPage(): JSX.Element {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to={AppRoute.Main}>
-                <span>Amsterdam</span>
+              <Link className="locations__item-link" to={AppRoute.Main} onClick={() => dispatch(changeCity(city))}>
+                <span>{city}</span>
               </Link>
             </div>
           </section>

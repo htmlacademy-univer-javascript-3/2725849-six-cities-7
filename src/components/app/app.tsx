@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import FavoritesPage from '../../pages/favourites-page/favourites-page';
 import LoginPage from '../../pages/login-page/login-page';
@@ -36,7 +36,8 @@ function App(): JSX.Element {
           }
         />
         <Route path={AppRoute.Offer} element={<OfferPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
+        <Route path="*" element={<Navigate to={AppRoute.NotFound} replace />} />
       </Routes>
     </BrowserRouter>
   );

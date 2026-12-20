@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import { memo } from 'react';
 import { generatePath, Link } from 'react-router-dom';
-import { AppRoute } from '../../const';
+import { AppRoute, OFFER_TYPE_LABELS } from '../../const';
 import type { Offer } from '../../types/offer';
 import { getRatingWidth } from '../../utils';
 import BookmarkButton from '../bookmark-button/bookmark-button';
@@ -65,7 +65,7 @@ const PlaceCard = memo(({ offer, layout = 'cities', isActive, onActiveOfferChang
         <h2 className="place-card__name">
           <Link to={offerPath}>{offer.title}</Link>
         </h2>
-        <p className="place-card__type">{offer.type}</p>
+        <p className="place-card__type">{OFFER_TYPE_LABELS[offer.type]}</p>
       </div>
     </article>
   );

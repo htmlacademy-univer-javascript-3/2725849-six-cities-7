@@ -1,4 +1,4 @@
-import type { Coordinates } from './types/offer';
+import type { Coordinates, Offer } from './types/offer';
 
 export enum AppRoute {
   Main = '/',
@@ -30,6 +30,13 @@ export enum RequestStatus {
 }
 
 export const MAX_RATING = 5;
+
+export const OFFER_TYPE_LABELS = {
+  apartment: 'Apartment',
+  room: 'Room',
+  house: 'House',
+  hotel: 'Hotel',
+} satisfies Record<Offer['type'], string>;
 
 export const CITIES = ['Paris', 'Cologne', 'Brussels', 'Amsterdam', 'Hamburg', 'Dusseldorf'] as const;
 

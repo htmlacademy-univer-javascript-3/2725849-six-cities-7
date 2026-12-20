@@ -53,7 +53,7 @@ function ReviewForm({ onSubmit }: ReviewFormProps): JSX.Element {
       <label className="reviews__label form__label" htmlFor="review">Your review</label>
       <div className="reviews__rating-form form__rating" role="radiogroup" aria-label="Rating">
         {RATINGS.map(({ value, label }) => {
-          const inputId = `rating-${value}`;
+          const inputId = `${value}-stars`;
 
           return (
             <Fragment key={value}>
@@ -83,7 +83,7 @@ function ReviewForm({ onSubmit }: ReviewFormProps): JSX.Element {
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={comment}
-        maxLength={MAX_REVIEW_LENGTH}
+        aria-invalid={commentLength > MAX_REVIEW_LENGTH}
         disabled={isSubmitting}
         onChange={(event) => setComment(event.target.value)}
       />
@@ -91,7 +91,7 @@ function ReviewForm({ onSubmit }: ReviewFormProps): JSX.Element {
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
           To submit review please make sure to set <span className="reviews__star">rating</span> and describe your
-          stay with at least <b className="reviews__text-amount">{MIN_REVIEW_LENGTH} characters</b>.
+          stay in <b className="reviews__text-amount">{MIN_REVIEW_LENGTH} to {MAX_REVIEW_LENGTH} characters</b>.
         </p>
         <button className="reviews__submit form__submit button" type="submit" disabled={!isReady || isSubmitting}>Submit</button>
       </div>
