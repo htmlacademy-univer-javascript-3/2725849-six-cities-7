@@ -2,13 +2,14 @@ import { createReducer } from '@reduxjs/toolkit';
 import { RequestStatus } from '../const';
 import type { Offer } from '../types/offer';
 import { setAuthorizationStatus } from './action';
-import { fetchFavorites, toggleFavorite } from './favorites-actions';
+import { fetchFavorites, getFavoriteOfferId, toggleFavorite } from './favorites-actions';
 
 export type FavoritesState = {
   offers: Offer[];
   status: RequestStatus;
   requestId: string | null;
   pendingById: Partial<Record<Offer['id'], string>>;
+  favoriteStatusById: Partial<Record<Offer['id'], boolean>>;
 };
 
 const initialState: FavoritesState = {
@@ -16,6 +17,7 @@ const initialState: FavoritesState = {
   status: RequestStatus.Idle,
   requestId: null,
   pendingById: {},
+  favoriteStatusById: {},
 };
 
 export const favoritesReducer = createReducer(initialState, (builder) => {
@@ -28,6 +30,12 @@ export const favoritesReducer = createReducer(initialState, (builder) => {
     .addCase(fetchFavorites.fulfilled, (state, { payload, meta }) => {
       if (state.requestId === meta.requestId) {
         state.offers = payload;
+        const favoriteIds = new Set(payload.map((offer) => offer.id));
+
+        for (const id of Object.keys(state.favoriteStatusById)) {
+          state.favoriteStatusById[id] = favoriteIds.has(id);
+        }
+
         state.status = RequestStatus.Success;
         state.requestId = null;
       }
@@ -39,12 +47,15 @@ export const favoritesReducer = createReducer(initialState, (builder) => {
       }
     })
     .addCase(toggleFavorite.pending, (state, { meta }) => {
-      state.pendingById[meta.arg] = meta.requestId;
+      state.pendingById[getFavoriteOfferId(meta.arg)] = meta.requestId;
     })
     .addCase(toggleFavorite.fulfilled, (state, { payload, meta }) => {
-      if (state.pendingById[meta.arg] === meta.requestId) {
-        delete state.pendingById[meta.arg];
-        state.offers = state.offers.filter((offer) => offer.id !== meta.arg);
+      const id = getFavoriteOfferId(meta.arg);
+
+      if (state.pendingById[id] === meta.requestId) {
+        delete state.pendingById[id];
+        state.favoriteStatusById[id] = payload.isFavorite;
+        state.offers = state.offers.filter((offer) => offer.id !== id);
 
         if (payload.isFavorite) {
           state.offers.push(payload);
@@ -52,8 +63,10 @@ export const favoritesReducer = createReducer(initialState, (builder) => {
       }
     })
     .addCase(toggleFavorite.rejected, (state, { meta }) => {
-      if (state.pendingById[meta.arg] === meta.requestId) {
-        delete state.pendingById[meta.arg];
+      const id = getFavoriteOfferId(meta.arg);
+
+      if (state.pendingById[id] === meta.requestId) {
+        delete state.pendingById[id];
       }
     });
 });
